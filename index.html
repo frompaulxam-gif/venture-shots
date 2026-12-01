@@ -15,7 +15,7 @@
 :root{
   --bg:#000; --ink:#f4f3f0; --mute:rgba(244,243,240,.62); --faint:rgba(244,243,240,.14);
   --glass:rgba(20,20,20,.46); --line:rgba(255,255,255,.16);
-  --keep:#f4f3f0; --del:#ff4d3d;
+  --keep:#f4f3f0; --del:#ff4d3d; --super:#ffc93c;
   --font:"Inter Tight",-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif;
   --ease:cubic-bezier(.2,.8,.2,1);
   --st:env(safe-area-inset-top,0px); --sb:env(safe-area-inset-bottom,0px);
@@ -71,6 +71,11 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radi
 .vb svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .vb.keep[aria-pressed="true"] .o{background:var(--keep);color:#000;border-color:var(--keep)}
 .vb.del[aria-pressed="true"] .o{background:var(--del);border-color:var(--del)}
+.vb.sup .o{color:var(--super)}
+.vb.sup[aria-pressed="true"] .o{background:var(--super);border-color:var(--super);color:#000}
+.vb.sup svg{fill:currentColor;stroke-width:1.6}
+.vb.sup[aria-pressed="true"] .o{animation:pop .42s var(--ease)}
+@keyframes pop{0%{transform:scale(.8)}55%{transform:scale(1.14)}100%{transform:scale(1)}}
 .vb.sm .o{width:44px;height:44px}
 .vb.sm svg{width:20px;height:20px;stroke-width:2}
 
@@ -78,11 +83,12 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radi
 .stamp{position:absolute;inset:0;z-index:3;display:grid;place-items:center;pointer-events:none}
 .stamp span{font-size:44px;font-weight:700;letter-spacing:.12em;padding:6px 18px;border:4px solid currentColor;border-radius:12px;transform:rotate(-8deg) scale(1.25);opacity:0}
 .stamp.go span{animation:stamp .62s var(--ease) forwards}
-.stamp.k span{color:var(--keep)} .stamp.d span{color:var(--del)}
+.stamp.k span{color:var(--keep)} .stamp.d span{color:var(--del)} .stamp.s span{color:var(--super)}
 @keyframes stamp{0%{opacity:0;transform:rotate(-8deg) scale(1.35)}22%{opacity:1;transform:rotate(-8deg) scale(1)}70%{opacity:1}100%{opacity:0;transform:rotate(-8deg) scale(.98)}}
 .badge{position:absolute;top:calc(var(--st) + 118px);left:14px;z-index:4;height:24px;padding:0 9px;border-radius:6px;display:none;align-items:center;font-size:11.5px;font-weight:700;letter-spacing:.08em}
 .badge.k{display:inline-flex;background:var(--keep);color:#000}
 .badge.d{display:inline-flex;background:var(--del);color:#fff}
+.badge.s{display:inline-flex;background:var(--super);color:#000}
 
 /* paused + hint */
 .paused{position:absolute;inset:0;display:grid;place-items:center;z-index:2;pointer-events:none;opacity:0;transition:opacity .15s}
@@ -113,6 +119,7 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radi
 .th{position:relative;aspect-ratio:9/16;border-radius:8px;overflow:hidden;background:#222}
 .th img{width:100%;height:100%;object-fit:cover;display:block}
 .th i{position:absolute;left:4px;bottom:4px;font-style:normal;font-size:9.5px;font-weight:700;letter-spacing:.06em;padding:1px 4px;border-radius:3px;background:var(--ink);color:#000;text-transform:uppercase}
+.th.s{outline:2px solid var(--super);outline-offset:-2px}.th.s i{background:var(--super)}
 .th.d{opacity:.38}.th.d i{background:var(--del);color:#fff}
 .th.u{outline:1px dashed var(--line);outline-offset:-1px}
 .th.u img{opacity:.5}
@@ -134,7 +141,7 @@ kbd{font:inherit;font-size:11px;padding:1px 5px;border:1px solid var(--line);bor
   <div class="top">
     <div class="row1">
       <div class="brand">Venture <span>Dreamina shots</span></div>
-      <button class="pill" id="openSheet" aria-label="Open picks"><span id="keptN">0</span> kept · <span class="count"><b id="doneN">0</b>/<span id="totN">108</span></span></button>
+      <button class="pill" id="openSheet" aria-label="Open picks"><span style="color:var(--super)">★ <span id="supN">0</span></span> · <span id="keptN">0</span> kept · <span class="count"><b id="doneN">0</b>/<span id="totN">108</span></span></button>
     </div>
     <div class="bar"><i id="barFill"></i></div>
     <div class="chips" id="chips" role="tablist" aria-label="Shot types"></div>
@@ -142,6 +149,7 @@ kbd{font:inherit;font-size:11px;padding:1px 5px;border:1px solid var(--line);bor
 
   <div class="rail">
     <button class="vb sm" id="soundBtn" aria-label="Sound"><span class="o" id="soundIcon"></span><span id="soundLbl">Sound</span></button>
+    <button class="vb sup" id="supBtn" aria-pressed="false" aria-label="Superlike"><span class="o"><svg viewBox="0 0 24 24"><path d="M12 2.8l2.75 5.95 6.5.73-4.84 4.4 1.33 6.42L12 17.02 6.26 20.3l1.33-6.42-4.84-4.4 6.5-.73z"/></svg></span>Super</button>
     <button class="vb keep" id="keepBtn" aria-pressed="false" aria-label="Keep"><span class="o"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Keep</button>
     <button class="vb del" id="delBtn" aria-pressed="false" aria-label="Delete"><span class="o"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></span>Delete</button>
   </div>
@@ -153,7 +161,7 @@ kbd{font:inherit;font-size:11px;padding:1px 5px;border:1px solid var(--line);bor
   <header>
     <div class="grab"></div>
     <h2>Your picks</h2>
-    <div class="sum"><span><b id="sK">0</b> keep</span><span><b id="sD">0</b> delete</span><span><b id="sU">0</b> to go</span></div>
+    <div class="sum"><span><b id="sS" style="color:var(--super)">0</b> super</span><span><b id="sK">0</b> keep</span><span><b id="sD">0</b> delete</span><span><b id="sU">0</b> to go</span></div>
     <div class="sync"><span class="dot" id="syncDot"></span><span id="syncTxt">Saved on this device</span></div>
   </header>
   <div class="list" id="list"></div>
@@ -232,26 +240,26 @@ function cast(v){
   const prev=vote(it.id),next=prev===v?"":v;
   if(next)state.votes[it.id]={v:next,t:Date.now()};else state.votes[it.id]={v:"",t:Date.now()};
   persist();queueSync();updateAll();
-  if(navigator.vibrate)navigator.vibrate(next==="D"?[12,30,12]:12);
+  if(navigator.vibrate)navigator.vibrate(next==="D"?[12,30,12]:next==="S"?[10,20,10,20,25]:12);
   if(!next){toast("Vote cleared");return}
-  const st=slides[cur].querySelector(".stamp");st.className="stamp "+(next==="K"?"k":"d");st.firstElementChild.textContent=next==="K"?"KEEP":"DELETE";void st.offsetWidth;st.classList.add("go");
+  const st=slides[cur].querySelector(".stamp");st.className="stamp "+({K:"k",D:"d",S:"s"}[next]);st.firstElementChild.textContent={K:"KEEP",D:"DELETE",S:"★ SUPER"}[next];void st.offsetWidth;st.classList.add("go");
   const here=cur;setTimeout(()=>{if(cur===here&&here<items.length-1)go(here+1)},430);
 }
 
-function counts(){let k=0,d=0;items.forEach(x=>{const v=vote(x.id);if(v==="K")k++;else if(v==="D")d++});return{k,d,u:items.length-k-d}}
-function updateRail(){const v=vote(items[cur]?.id);$("#keepBtn").setAttribute("aria-pressed",v==="K");$("#delBtn").setAttribute("aria-pressed",v==="D")}
+function counts(){let k=0,d=0,s=0;items.forEach(x=>{const v=vote(x.id);if(v==="K")k++;else if(v==="S"){s++;k++}else if(v==="D")d++});return{k,d,s,u:items.length-k-d}}
+function updateRail(){const v=vote(items[cur]?.id);$("#keepBtn").setAttribute("aria-pressed",v==="K");$("#supBtn").setAttribute("aria-pressed",v==="S");$("#delBtn").setAttribute("aria-pressed",v==="D")}
 function updateChips(){const c=items[cur]?.cat;let active=null;document.querySelectorAll(".chip").forEach(ch=>{const on=ch.dataset.cat===c;ch.setAttribute("aria-current",on);if(on)active=ch;const all=items.filter(x=>x.cat===ch.dataset.cat),done=all.filter(x=>vote(x.id)).length;ch.querySelector("small").textContent=done+"/"+all.length;ch.classList.toggle("done",done===all.length)});
   if(active){const box=$("#chips"),l=active.offsetLeft-14;if(l<box.scrollLeft||active.offsetLeft+active.offsetWidth>box.scrollLeft+box.clientWidth)box.scrollTo({left:l,behavior:"smooth"})}}
-function updateAll(){const c=counts();$("#keptN").textContent=c.k;$("#doneN").textContent=c.k+c.d;$("#barFill").style.width=((c.k+c.d)/items.length*100)+"%";
-  slides.forEach((s,i)=>{const v=vote(items[i].id),b=s.querySelector("[data-badge]");b.className="badge"+(v==="K"?" k":v==="D"?" d":"");b.textContent=v==="K"?"KEPT":v==="D"?"DELETED":""});
+function updateAll(){const c=counts();$("#keptN").textContent=c.k;$("#supN").textContent=c.s;$("#doneN").textContent=c.k+c.d;$("#barFill").style.width=((c.k+c.d)/items.length*100)+"%";
+  slides.forEach((s,i)=>{const v=vote(items[i].id),b=s.querySelector("[data-badge]");b.className="badge"+({K:" k",D:" d",S:" s"}[v]||"");b.textContent={K:"KEPT",D:"DELETED",S:"★ SUPERLIKED"}[v]||""});
   updateRail();updateChips();if($("#sheet").classList.contains("open"))renderSheet()}
 
-function renderSheet(){const c=counts();$("#sK").textContent=c.k;$("#sD").textContent=c.d;$("#sU").textContent=c.u;
-  $("#list").innerHTML=order.filter(cat=>items.some(x=>x.cat===cat)).map(cat=>{const all=items.filter(x=>x.cat===cat),kept=all.filter(x=>vote(x.id)==="K").length;
-    return `<div class="grp"><h3>${esc(cats[cat])}<span>${kept} kept of ${all.length}</span></h3><div class="thumbs">${all.map(x=>{const v=vote(x.id);return `<button class="th ${v==="K"?"k":v==="D"?"d":"u"}" data-id="${esc(x.id)}" aria-label="${esc(cats[cat]+", "+x.song+" shot "+x.shot+", "+x.ver)}"><img src="clips/${esc(x.id)}.jpg" alt="" loading="lazy"><i>${x.ver==="chalet"?"C":"M"}${v==="K"?" ✓":v==="D"?" ✕":""}</i></button>`}).join("")}</div></div>`}).join("")+
+function renderSheet(){const c=counts();$("#sS").textContent=c.s;$("#sK").textContent=c.k-c.s;$("#sD").textContent=c.d;$("#sU").textContent=c.u;
+  $("#list").innerHTML=order.filter(cat=>items.some(x=>x.cat===cat)).map(cat=>{const all=items.filter(x=>x.cat===cat),kept=all.filter(x=>/[KS]/.test(vote(x.id))).length,sup=all.filter(x=>vote(x.id)==="S").length;
+    return `<div class="grp"><h3>${esc(cats[cat])}<span>${sup?"★ "+sup+" · ":""}${kept} kept of ${all.length}</span></h3><div class="thumbs">${all.map(x=>{const v=vote(x.id);return `<button class="th ${({K:"k",D:"d",S:"s"}[v])||"u"}" data-id="${esc(x.id)}" aria-label="${esc(cats[cat]+", "+x.song+" shot "+x.shot+", "+x.ver)}"><img src="clips/${esc(x.id)}.jpg" alt="" loading="lazy"><i>${x.ver==="chalet"?"C":"M"}${({K:" ✓",D:" ✕",S:" ★"}[v])||""}</i></button>`}).join("")}</div></div>`}).join("")+
   `<div class="row"><input class="name" id="name" placeholder="Your name (optional)" aria-label="Your name" value="${esc(state.name||"")}"><button class="btn solid" id="syncNow">Save now</button><button class="btn" id="copy">Copy list</button></div>
    <textarea class="fallback" id="fb" hidden readonly aria-label="Your picks as text"></textarea>
-   <p class="help">Tap Keep or Delete and it moves on. Tap the same button again to clear it. Scroll back any time to change a vote. Votes save to this link automatically.<br>On a laptop: <kbd>↑</kbd> <kbd>↓</kbd> move, <kbd>K</kbd> keep, <kbd>D</kbd> delete, <kbd>Space</kbd> pause, <kbd>M</kbd> sound.</p>`;
+   <p class="help">Tap Super, Keep or Delete and it moves on. Super is for your favourites: it also counts as a keep. Tap the same button again to clear it. Scroll back any time to change a vote. Votes save to this link automatically.<br>On a laptop: <kbd>↑</kbd> <kbd>↓</kbd> move, <kbd>S</kbd> super, <kbd>K</kbd> keep, <kbd>D</kbd> delete, <kbd>Space</kbd> pause, <kbd>M</kbd> sound.</p>`;
   $("#name").addEventListener("input",e=>{state.name=e.target.value;persist();queueSync()});
   $("#syncNow").addEventListener("click",()=>sync(true));
   $("#copy").addEventListener("click",copyList);}
@@ -259,7 +267,7 @@ function openSheet(o){$("#sheet").classList.toggle("open",o);$("#scrim").classLi
 $("#openSheet").onclick=()=>openSheet(true);$("#scrim").onclick=()=>openSheet(false);
 $("#list").addEventListener("click",e=>{const t=e.target.closest(".th");if(!t)return;openSheet(false);go(items.findIndex(x=>x.id===t.dataset.id),true)});
 
-function listText(){return ["Venture Dreamina shots, "+(state.name||"Paul"),...order.flatMap(cat=>{const all=items.filter(x=>x.cat===cat);return ["",cats[cat]+":",...all.map(x=>`  ${vote(x.id)==="K"?"KEEP  ":vote(x.id)==="D"?"DELETE":"  -   "} ${x.id}`)]})].join("\n")}
+function listText(){return ["Venture Dreamina shots, "+(state.name||"Paul"),...order.flatMap(cat=>{const all=items.filter(x=>x.cat===cat);return ["",cats[cat]+":",...all.map(x=>`  ${({K:"KEEP  ",D:"DELETE",S:"SUPER "}[vote(x.id)])||"  -   "} ${x.id}`)]})].join("\n")}
 function copyList(){const t=listText();const fb=$("#fb");const done=()=>toast("Copied");if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,()=>{fb.hidden=false;fb.value=t;fb.select()})}else{fb.hidden=false;fb.value=t;fb.select()}}
 
 /* sync: merge per-clip by newest timestamp, so phone and laptop can both vote */
@@ -276,10 +284,10 @@ async function sync(manual){if(!CONFIG.store){setSync("","Saved on this device")
   catch(e){setSync("err","Not saved online yet. Kept on this device, will retry.");clearTimeout(syncTimer);syncTimer=setTimeout(()=>sync(false),8000)}
   finally{syncing=false}}
 
-$("#keepBtn").onclick=()=>cast("K");$("#delBtn").onclick=()=>cast("D");$("#soundBtn").onclick=()=>setMuted(!muted);
+$("#supBtn").onclick=()=>cast("S");$("#keepBtn").onclick=()=>cast("K");$("#delBtn").onclick=()=>cast("D");$("#soundBtn").onclick=()=>setMuted(!muted);
 document.addEventListener("keydown",e=>{if(e.target.matches("input,textarea"))return;const k=e.key.toLowerCase();
   if(k==="arrowdown"||k==="j"){e.preventDefault();go(cur+1)}else if(k==="arrowup"){e.preventDefault();go(cur-1)}
-  else if(k==="k")cast("K");else if(k==="d"||k==="backspace")cast("D");else if(k===" "){e.preventDefault();togglePlay()}else if(k==="m")setMuted(!muted);else if(k==="escape")openSheet(false)});
+  else if(k==="s")cast("S");else if(k==="k")cast("K");else if(k==="d"||k==="backspace")cast("D");else if(k===" "){e.preventDefault();togglePlay()}else if(k==="m")setMuted(!muted);else if(k==="escape")openSheet(false)});
 document.addEventListener("visibilitychange",()=>{const v=curVideo();if(!v||cur<0)return;if(document.hidden)v.pause();else if(!slides[cur].querySelector(".paused.show"))v.play().catch(()=>{});if(document.hidden&&dirty)sync(false)});
 $("#soundIcon").innerHTML=ICON_OFF;$("#soundLbl").textContent="Muted";
 
